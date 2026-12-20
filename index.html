@@ -81,12 +81,12 @@ input:focus,select:focus{outline:2px solid #a9bbe8;border-color:var(--accent)}
 #cert .ctr{position:absolute;left:0;width:1123px;text-align:center;font-weight:700;white-space:nowrap}
 #cert .f{display:inline;border-bottom:1.6px dotted #222;padding:0 5px 1px;margin:0 1px;font-weight:700}
 #cert .f.e{display:inline-block;min-width:120px;line-height:1.1;height:1.1em;vertical-align:baseline;padding:0}
-#cert .body{position:absolute;left:80px;top:358px;width:963px;font-size:22.5px;line-height:41px}
+#cert .body{color:#000;-webkit-text-stroke:.45px #000;position:absolute;left:80px;top:358px;width:963px;font-size:22.5px;line-height:41px}
 #cert .body p{margin:0}
 #cert .body .p1{text-align:left;text-indent:56px;word-spacing:0}
 #cert .body .p2{margin-top:0;text-indent:0}
 #cert .body .p3{margin-top:0;text-indent:0}
-#cert .body .f{font-size:24px}
+#cert .body .f{font-size:24px;-webkit-text-stroke:0;border-bottom-color:#000}
 #cert table.tbl{position:absolute;left:778px;top:51px;width:265px;border-collapse:collapse;font-size:10.5px;background:#fff;table-layout:fixed}
 #cert table.tbl td,#cert table.tbl th{border:1px solid #111;height:24px;padding:0 2px;text-align:center;font-weight:400;line-height:1.1}
 #cert table.tbl th{font-weight:700}
@@ -268,7 +268,7 @@ function buildDeco(){
     s+=`<polygon points="${W-B-T},${y} ${W-B-T},${y+sV} ${W-B},${y+sV/2}" fill="#728a20"/>`;}
   s+=`<rect x="${B+T}" y="${B+T}" width="${W-2*(B+T)}" height="${H-2*(B+T)}" fill="#f7f8f3"/>`;
   // লেখার জলছাপ
-  s+=`<g clip-path="url(#paperClip)" font-family="Kalpurush" font-size="19.5" fill="#000" fill-opacity=".1">`;
+  s+=`<g clip-path="url(#paperClip)" font-family="Kalpurush" font-size="19.5" fill="#000" fill-opacity=".055">`;
   const word='প্রাথমিক শিক্ষা অধিদপ্তর   ';
   const row=word.repeat(8);
   for(let r=0,y=64;y<H;r++,y+=31){s+=`<text x="${r%2?-120:-30}" y="${y}" xml:space="preserve">${row}</text>`;}
@@ -342,14 +342,47 @@ function contentHTML(v){
 }
 function values(){const v={};IDS.forEach(i=>v[i]=$(i).value);return v;}
 function fitSchool(){const el=$('cSchool');if(!el)return;let fs=36;el.style.fontSize=fs+'px';while(el.offsetWidth>880&&fs>14){fs-=1;el.style.fontSize=fs+'px';}}
-function justifyLast(){
-  const p=document.querySelector('#content .p1');if(!p)return;p.classList.remove('jl');
-  const r=document.createRange();r.selectNodeContents(p);const rs=[...r.getClientRects()].filter(x=>x.width>0);if(!rs.length)return;
-  const pb=p.getBoundingClientRect();const lastTop=Math.max(...rs.map(x=>x.top));
-  const right=Math.max(...rs.filter(x=>Math.abs(x.top-lastTop)<6).map(x=>x.right));
-  if((right-pb.left)/pb.width>0.55)p.classList.add('jl');
+function wrapWords(p){
+  const w=document.createTreeWalker(p,NodeFilter.SHOW_TEXT),nodes=[];while(w.nextNode())nodes.push(w.currentNode);
+  nodes.forEach(n=>{
+    if(n.parentElement.closest('.f'))return;
+    const fr=document.createDocumentFragment();
+    n.nodeValue.split(/(\s+)/).forEach(t=>{
+      if(!t)return;
+      if(/^\s+$/.test(t))fr.appendChild(document.createTextNode(' '));
+      else{const sp=document.createElement('span');sp.className='w';sp.textContent=t;fr.appendChild(sp);}
+    });
+    n.parentNode.replaceChild(fr,n);
+  });
 }
-function render(){$('content').innerHTML=contentHTML(values());fitSchool();justifyLast();}
+/* শব্দের ফাঁক প্রায় স্বাভাবিক রেখে ডান-বাম সোজা করা: বাড়তি জায়গা মূলত তথ্যের ডটেড ঘরে যায় */
+function justifyBody(){
+  const p=document.querySelector('#content .p1');if(!p)return;
+  wrapWords(p);
+  const items=[...p.querySelectorAll('.w,.f')];if(!items.length)return;
+  const W0=p.clientWidth,groups=[];let cur=null;
+  items.forEach(el=>{
+    const wrapped=el.getClientRects().length>1;
+    if(!cur||Math.abs(el.offsetTop-cur.top)>8){cur={top:el.offsetTop,els:[],bad:false};groups.push(cur);}
+    cur.els.push(el);if(wrapped){cur.bad=true;groups.push(cur={top:-999,els:[],bad:true});}
+  });
+  groups.forEach((g,gi)=>{
+    if(g.bad||!g.els.length)return;
+    const last=g.els[g.els.length-1];
+    const extra=W0-(last.offsetLeft+last.offsetWidth)-1;
+    const isLast=gi===groups.length-1;
+    if(extra<=0)return;
+    if(isLast&&(W0-extra)/W0<0.55)return;
+    const gaps=g.els.slice(0,-1).filter(e=>e.nextSibling&&e.nextSibling.nodeType===3&&/^\s+$/.test(e.nextSibling.nodeValue));
+    const fields=g.els.filter(e=>e.classList.contains('f'));
+    let wordShare=fields.length?Math.min(extra,gaps.length*5):extra;
+    if(!gaps.length)wordShare=0;
+    const rest=extra-wordShare;
+    gaps.forEach(e=>{e.style.marginRight=(wordShare/gaps.length).toFixed(2)+'px';});
+    if(rest>0.5&&fields.length){const add=rest/fields.length/2;fields.forEach(f=>{const cs=getComputedStyle(f);f.style.paddingLeft=(parseFloat(cs.paddingLeft)+add).toFixed(2)+'px';f.style.paddingRight=(parseFloat(cs.paddingRight)+add).toFixed(2)+'px';});}
+  });
+}
+function render(){$('content').innerHTML=contentHTML(values());fitSchool();justifyBody();}
 function renderDeco(){$('deco').innerHTML=buildDeco();}
 function scalePreview(){const st=$('stage');const w=st.parentElement.clientWidth-24;const s=Math.min(1,w/W);st.style.width=(W*s)+'px';st.style.height=(H*s)+'px';$('cert').style.transform='scale('+s+')';}
 
@@ -577,7 +610,7 @@ function init(){
   window.addEventListener('resize',scalePreview);
   if(window.ResizeObserver)new ResizeObserver(scalePreview).observe(document.querySelector('.preview'));
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{render();});
-  window.__app={backupData,restoreData,list:()=>list,downloadAll,importCSV,justifyLast,render,makeCanvas,downloadPdf};
+  window.__app={backupData,restoreData,list:()=>list,downloadAll,importCSV,justifyBody,render,makeCanvas,downloadPdf};
 }
 init();
 })();
