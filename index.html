@@ -19,6 +19,7 @@
 :root{--bg:#f2efe6;--card:#fffdf8;--ink:#1d1b16;--muted:#6b665a;--line:#ddd6c2;--accent:#1e3f94;--accent-d:#162f70;--brown:#7b4a14;}
 *{box-sizing:border-box}
 html,body{margin:0}
+html,body{-webkit-text-size-adjust:none;text-size-adjust:none}
 body{font-family:'Kalpurush',sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.5}
 .topbar{position:sticky;top:0;z-index:20;background:var(--brown);color:#fff;display:flex;align-items:center;gap:12px;padding:10px 16px;flex-wrap:wrap;box-shadow:0 2px 8px rgba(0,0,0,.2)}
 .topbar h1{font-size:19px;margin:0;font-weight:400;flex:1 1 220px}
@@ -74,13 +75,13 @@ input:focus,select:focus{outline:2px solid #a9bbe8;border-color:var(--accent)}
 
 <!-- ============ প্রত্যয়নপত্রের স্টাইল (PDF-এও একই ব্যবহার হয়) ============ -->
 <style id="certCss">
-#cert,#cert *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#cert,#cert *{-webkit-print-color-adjust:exact;print-color-adjust:exact;-webkit-text-size-adjust:none;text-size-adjust:none}
 #cert{position:absolute;left:0;top:0;width:1123px;height:794px;background:#f7f8f3;font-family:'Kalpurush',sans-serif;color:#111;overflow:hidden;transform-origin:0 0;font-weight:400;line-height:1.3}
 #cert .layer{position:absolute;left:0;top:0;width:1123px;height:794px}
 #cert .abs{position:absolute}
 #cert .bold{font-weight:700}
 #cert .ctr{position:absolute;left:0;width:1123px;text-align:center;font-weight:700;white-space:nowrap}
-#cert .f{display:inline-block;max-width:100%;text-align:left;line-height:1.15;vertical-align:baseline;border-bottom:1.6px dotted #222;padding:0 4px 1px;margin:0 1px;font-weight:700}
+#cert .f{display:inline-block;max-width:100%;text-align:center;line-height:1.15;vertical-align:baseline;border-bottom:1.6px dotted #222;padding:0 4px 1px;margin:0 1px;font-weight:700}
 #cert .f.e{min-width:120px}
 #cert .body{color:#000;position:absolute;left:80px;top:358px;width:963px;font-size:21.5px;line-height:41px}
 #cert .body p{margin:0}
@@ -336,7 +337,7 @@ function contentHTML(v){
     <tr><td>৪০% এর কম</td><td>D</td><td>অগ্রগতি প্রয়োজন</td></tr></table>
 
   <div class="body">
-    <p class="p1">এই মর্মে প্রত্যয়ন করা যাচ্ছে যে, ${fld(v.stName,190).replace('<span ','<span data-l1="1" ')}, <span class="nw">পিতাঃ ${fld(v.stFather,210).replace('<span ','<span data-l1="1" ')}</span>,<br><span class="nw">মাতাঃ ${fld(v.stMother,235)}</span>, <span class="nw">গ্রামঃ ${fld(v.stVillage,100)}</span>, <span class="nw">ডাকঘরঃ ${fld(v.stPost,100)}</span>, <span class="nw">উপজেলাঃ ${fld(v.stUpazila,100)}</span>, <span class="nw">জেলাঃ ${fld(v.stDistrict,95)}</span> । সে অত্র বিদ্যালয় থেকে ${fld(v.stYear,62)} ইং শিক্ষাবর্ষে ${esc(v.stClass)} শ্রেণিতে অধ্যয়ন শেষে তৃতীয় প্রান্তিক মূল্যায়নে অংশগ্রহণ করে ${fld(v.stGrade,36)} গ্রেডে উত্তীর্ণ হয়েছে। তার শিখনের অর্জিত মাত্রা ${fld(v.stLevel,110)} । তার শ্রেণি <span class="nw">রোল নং ${fld(v.stRoll,44)}</span> । জন্ম নিবন্ধন সনদ অনুযায়ী তার জন্ম <span class="nw">তারিখ ${fld(fmtDate(v.stDob),130)} খ্রীঃ।</span></p>
+    <p class="p1">এই মর্মে প্রত্যয়ন করা যাচ্ছে যে, ${fld(v.stName,235).replace('<span ','<span data-l1="1" ')}, <span class="nw">পিতাঃ ${fld(v.stFather,265).replace('<span ','<span data-l1="1" ')}</span>,<br><span class="nw">মাতাঃ ${fld(v.stMother,235)}</span>, <span class="nw">গ্রামঃ ${fld(v.stVillage,100)}</span>, <span class="nw">ডাকঘরঃ ${fld(v.stPost,100)}</span>, <span class="nw">উপজেলাঃ ${fld(v.stUpazila,100)}</span>, <span class="nw">জেলাঃ ${fld(v.stDistrict,95)}</span> । সে অত্র বিদ্যালয় থেকে ${fld(v.stYear,62)} ইং শিক্ষাবর্ষে ${esc(v.stClass)} শ্রেণিতে অধ্যয়ন শেষে তৃতীয় প্রান্তিক মূল্যায়নে অংশগ্রহণ করে ${fld(v.stGrade,36)} গ্রেডে উত্তীর্ণ হয়েছে। তার শিখনের অর্জিত মাত্রা ${fld(v.stLevel,110)} । তার শ্রেণি <span class="nw">রোল নং ${fld(v.stRoll,44)}</span> । জন্ম নিবন্ধন সনদ অনুযায়ী তার জন্ম <span class="nw">তারিখ ${fld(fmtDate(v.stDob),130)} খ্রীঃ।</span></p>
     <p class="p3">আমি তার সর্বাঙ্গীন সাফল্য কামনা করি।</p>
   </div>
 
@@ -364,8 +365,9 @@ function justifyBody(){
   const p=document.querySelector('#content .p1');if(!p)return;
   wrapWords(p);
   const l1=[...p.querySelectorAll('[data-l1]')];
+  let l1fs=23;
   for(let g=0;g<14&&l1.length>1&&l1.some(e=>Math.abs(e.offsetTop-l1[0].offsetTop)>8);g++){
-    l1.forEach(e=>{e.style.fontSize=(parseFloat(getComputedStyle(e).fontSize)-1)+'px';});
+    l1fs-=1;l1.forEach(e=>{e.style.fontSize=l1fs+'px';});
   }
   const items=[...p.querySelectorAll('.w,.f')];if(!items.length)return;
   const W0=p.clientWidth,groups=[];let cur=null;
@@ -377,7 +379,7 @@ function justifyBody(){
   groups.forEach((g,gi)=>{
     if(g.bad||!g.els.length)return;
     const last=g.els[g.els.length-1];
-    const extra=W0-(last.offsetLeft+last.offsetWidth)-1;
+    const extra=W0-(last.offsetLeft+last.offsetWidth)-6;
     const isLast=gi===groups.length-1;
     if(extra<=0)return;
     if(isLast&&(W0-extra)/W0<0.55)return;
@@ -387,8 +389,17 @@ function justifyBody(){
     if(!gaps.length)wordShare=0;
     const rest=extra-wordShare;
     gaps.forEach(e=>{e.style.marginRight=(wordShare/gaps.length).toFixed(2)+'px';});
-    if(rest>0.5&&fields.length){const add=rest/fields.length;fields.forEach(f=>{const cs=getComputedStyle(f);f.style.paddingRight=(parseFloat(cs.paddingRight)+add).toFixed(2)+'px';});}
+    if(rest>0.5&&fields.length){const add=rest/fields.length;fields.forEach(f=>{f.style.minWidth=(f.offsetWidth+add).toFixed(2)+'px';});}
   });
+  /* লাইন ভাঙা স্থির করে দেওয়া: PDF/প্রিন্টে যেন লাইন অন্যভাবে না ভাঙে */
+  groups.forEach((g,gi)=>{
+    if(gi===groups.length-1||!g.els.length)return;
+    let anchor=g.els[g.els.length-1];while(anchor.parentNode&&anchor.parentNode!==p)anchor=anchor.parentNode;
+    let nx=anchor.nextSibling;while(nx&&nx.nodeType===3&&/^\s*$/.test(nx.nodeValue))nx=nx.nextSibling;
+    if(nx&&nx.nodeName==='BR')return;
+    anchor.after(document.createElement('br'));
+  });
+  p.style.whiteSpace='nowrap';
 }
 function render(){$('content').innerHTML=contentHTML(values());fitSchool();justifyBody();}
 function renderDeco(){$('deco').innerHTML=buildDeco();}
