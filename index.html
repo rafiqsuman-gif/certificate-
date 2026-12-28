@@ -80,14 +80,15 @@ input:focus,select:focus{outline:2px solid #a9bbe8;border-color:var(--accent)}
 #cert .abs{position:absolute}
 #cert .bold{font-weight:700}
 #cert .ctr{position:absolute;left:0;width:1123px;text-align:center;font-weight:700;white-space:nowrap}
-#cert .f{display:inline;border-bottom:1.6px dotted #222;padding:0 5px 1px;margin:0 1px;font-weight:700}
-#cert .f.e{display:inline-block;min-width:120px;line-height:1.1;height:1.1em;vertical-align:baseline;padding:0}
-#cert .body{color:#000;-webkit-text-stroke:.45px #000;position:absolute;left:80px;top:358px;width:963px;font-size:22.5px;line-height:41px}
+#cert .f{display:inline-block;max-width:100%;text-align:left;line-height:1.15;vertical-align:baseline;border-bottom:1.6px dotted #222;padding:0 4px 1px;margin:0 1px;font-weight:700}
+#cert .f.e{min-width:120px}
+#cert .body{color:#000;position:absolute;left:80px;top:358px;width:963px;font-size:21.5px;line-height:41px}
 #cert .body p{margin:0}
+#cert .nw{white-space:nowrap}
 #cert .body .p1{text-align:left;text-indent:56px;word-spacing:0}
 #cert .body .p2{margin-top:0;text-indent:0}
 #cert .body .p3{margin-top:0;text-indent:0}
-#cert .body .f{font-size:24px;-webkit-text-stroke:0;border-bottom-color:#000}
+#cert .body .f{font-size:23px;-webkit-text-stroke:0;border-bottom-color:#000}
 #cert table.tbl{position:absolute;left:778px;top:51px;width:265px;border-collapse:collapse;font-size:10.5px;background:#fff;table-layout:fixed}
 #cert table.tbl td,#cert table.tbl th{border:1px solid #111;height:24px;padding:0 2px;text-align:center;font-weight:400;line-height:1.1}
 #cert table.tbl th{font-weight:700}
@@ -160,6 +161,7 @@ input:focus,select:focus{outline:2px solid #a9bbe8;border-color:var(--accent)}
         <div><label for="date">তারিখ</label><input type="date" id="date"></div>
       </div>
       <label class="chk"><input type="checkbox" id="fillBottom"> নিচের (স্বাক্ষরের পাশের) তারিখও পূরণ করুন</label>
+      <label class="chk"><input type="checkbox" id="fillTop"> উপরের (ডান পাশের) তারিখও পূরণ করুন</label>
       <button id="btnAdd" class="addbtn" type="button">➕ তালিকায় যোগ করুন</button>
     </fieldset>
 
@@ -227,10 +229,10 @@ let imgs={gov:DEF_GOV,wm:DEF_WM};
 
 /* ---------- সংরক্ষণ (ব্যর্থ হলেও অ্যাপ চলবে) ---------- */
 const KEY='pratyayan_v1';
-function save(){try{const o={};IDS.forEach(i=>o[i]=$(i).value);o.fillBottom=$('fillBottom').checked;o.imgs={gov:imgs.gov===DEF_GOV?null:imgs.gov,wm:imgs.wm===DEF_WM?null:imgs.wm};localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}
+function save(){try{const o={};IDS.forEach(i=>o[i]=$(i).value);o.fillBottom=$('fillBottom').checked;o.fillTop=$('fillTop').checked;o.imgs={gov:imgs.gov===DEF_GOV?null:imgs.gov,wm:imgs.wm===DEF_WM?null:imgs.wm};localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}
 function load(){
   IDS.forEach(i=>{if(DEFAULTS[i]!==undefined)$(i).value=DEFAULTS[i];});
-  try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o){IDS.forEach(i=>{if(o[i]!==undefined)$(i).value=o[i];});$('fillBottom').checked=!!o.fillBottom;if(o.imgs){if(o.imgs.gov)imgs.gov=o.imgs.gov;if(o.imgs.wm)imgs.wm=o.imgs.wm;}}}catch(e){}
+  try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o){IDS.forEach(i=>{if(o[i]!==undefined)$(i).value=o[i];});$('fillBottom').checked=!!o.fillBottom;$('fillTop').checked=!!o.fillTop;if(o.imgs){if(o.imgs.gov)imgs.gov=o.imgs.gov;if(o.imgs.wm)imgs.wm=o.imgs.wm;}}}catch(e){}
 }
 
 /* ---------- সজ্জা (বর্ডার, জলছাপ) ---------- */
@@ -297,9 +299,10 @@ function buildDeco(){
 function govLogo(){return `<img src="${imgs.gov}" style="width:74px;height:74px;object-fit:contain;display:block" alt="">`;}
 
 /* ---------- প্রত্যয়নপত্রের লেখা অংশ ---------- */
-const fld=(v,w)=>{v=(v||'').trim();return v?`<span class="f">${esc(bn(v))}</span>`:`<span class="f e" style="min-width:${w}px">&nbsp;</span>`;};
+const fld=(v,w)=>{v=(v||'').trim();return v?`<span class="f" style="min-width:${w}px">${esc(bn(v))}</span>`:`<span class="f e" style="min-width:${w}px">&nbsp;</span>`;};
 function contentHTML(v){
   const bottomDate=$('fillBottom').checked?fld(fmtDate(v.date),190):fld('',190);
+  const topDate=$('fillTop').checked?fld(fmtDate(v.date),150):fld('',150);
   const ribbon=`<svg xmlns="http://www.w3.org/2000/svg" width="379" height="46" viewBox="-30 0 379 46" style="overflow:visible">
     <defs><linearGradient id="rbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a4fa6"/><stop offset=".5" stop-color="#1f429b"/><stop offset="1" stop-color="#193787"/></linearGradient></defs>
     <polygon points="-27,23 -18,14 -9,23 -18,32" fill="#203f93" stroke="#e5b94c" stroke-width="1.6"/>
@@ -323,7 +326,7 @@ function contentHTML(v){
   <div class="abs" style="left:371px;top:281px;width:379px;height:46px">${ribbon}</div>
   <div class="abs bold" style="left:401px;top:281px;width:319px;height:46px;line-height:46px;text-align:center;color:#fff!important;-webkit-text-fill-color:#fff;-webkit-text-stroke:.7px #fff;font-size:30px;letter-spacing:.3px;z-index:3">প্রত্যয়নপত্র</div>
 
-  <div class="abs bold" style="right:80px;top:300px;font-size:14.5px;line-height:26px;white-space:nowrap">তারিখঃ ${fld(fmtDate(v.date),150)} খ্রীঃ</div>
+  <div class="abs bold" style="right:80px;top:300px;font-size:14.5px;line-height:26px;white-space:nowrap">তারিখঃ ${topDate} খ্রীঃ</div>
 
   <table class="tbl"><colgroup><col style="width:72px"><col style="width:46px"><col></colgroup>
     <tr><th>নম্বর</th><th>গ্রেড</th><th>শিখনের অর্জিত মাত্রা</th></tr>
@@ -333,7 +336,7 @@ function contentHTML(v){
     <tr><td>৪০% এর কম</td><td>D</td><td>অগ্রগতি প্রয়োজন</td></tr></table>
 
   <div class="body">
-    <p class="p1">এই মর্মে প্রত্যয়ন করা যাচ্ছে যে, ${fld(v.stName,200)}, পিতাঃ ${fld(v.stFather,170)}, মাতাঃ ${fld(v.stMother,170)}, গ্রামঃ ${fld(v.stVillage,120)}, ডাকঘরঃ ${fld(v.stPost,120)}, উপজেলাঃ ${fld(v.stUpazila,120)}, জেলাঃ ${fld(v.stDistrict,120)} । সে অত্র বিদ্যালয় থেকে ${fld(v.stYear,70)} ইং শিক্ষাবর্ষে ${esc(v.stClass)} শ্রেণিতে অধ্যয়ন শেষে তৃতীয় প্রান্তিক মূল্যায়নে অংশগ্রহণ করে ${fld(v.stGrade,40)} গ্রেডে উত্তীর্ণ হয়েছে। তার শিখনের অর্জিত মাত্রা ${fld(v.stLevel,110)} । তার শ্রেণি রোল নং ${fld(v.stRoll,50)} । জন্ম নিবন্ধন সনদ অনুযায়ী তার জন্ম তারিখ ${fld(fmtDate(v.stDob),130)} খ্রীঃ।</p>
+    <p class="p1">এই মর্মে প্রত্যয়ন করা যাচ্ছে যে, ${fld(v.stName,190).replace('<span ','<span data-l1="1" ')}, <span class="nw">পিতাঃ ${fld(v.stFather,210).replace('<span ','<span data-l1="1" ')}</span>,<br><span class="nw">মাতাঃ ${fld(v.stMother,235)}</span>, <span class="nw">গ্রামঃ ${fld(v.stVillage,100)}</span>, <span class="nw">ডাকঘরঃ ${fld(v.stPost,100)}</span>, <span class="nw">উপজেলাঃ ${fld(v.stUpazila,100)}</span>, <span class="nw">জেলাঃ ${fld(v.stDistrict,95)}</span> । সে অত্র বিদ্যালয় থেকে ${fld(v.stYear,62)} ইং শিক্ষাবর্ষে ${esc(v.stClass)} শ্রেণিতে অধ্যয়ন শেষে তৃতীয় প্রান্তিক মূল্যায়নে অংশগ্রহণ করে ${fld(v.stGrade,36)} গ্রেডে উত্তীর্ণ হয়েছে। তার শিখনের অর্জিত মাত্রা ${fld(v.stLevel,110)} । তার শ্রেণি <span class="nw">রোল নং ${fld(v.stRoll,44)}</span> । জন্ম নিবন্ধন সনদ অনুযায়ী তার জন্ম <span class="nw">তারিখ ${fld(fmtDate(v.stDob),130)} খ্রীঃ।</span></p>
     <p class="p3">আমি তার সর্বাঙ্গীন সাফল্য কামনা করি।</p>
   </div>
 
@@ -360,6 +363,10 @@ function wrapWords(p){
 function justifyBody(){
   const p=document.querySelector('#content .p1');if(!p)return;
   wrapWords(p);
+  const l1=[...p.querySelectorAll('[data-l1]')];
+  for(let g=0;g<14&&l1.length>1&&l1.some(e=>Math.abs(e.offsetTop-l1[0].offsetTop)>8);g++){
+    l1.forEach(e=>{e.style.fontSize=(parseFloat(getComputedStyle(e).fontSize)-1)+'px';});
+  }
   const items=[...p.querySelectorAll('.w,.f')];if(!items.length)return;
   const W0=p.clientWidth,groups=[];let cur=null;
   items.forEach(el=>{
@@ -376,11 +383,11 @@ function justifyBody(){
     if(isLast&&(W0-extra)/W0<0.55)return;
     const gaps=g.els.slice(0,-1).filter(e=>e.nextSibling&&e.nextSibling.nodeType===3&&/^\s+$/.test(e.nextSibling.nodeValue));
     const fields=g.els.filter(e=>e.classList.contains('f'));
-    let wordShare=fields.length?Math.min(extra,gaps.length*5):extra;
+    let wordShare=fields.length?Math.min(extra,gaps.length*9):extra;
     if(!gaps.length)wordShare=0;
     const rest=extra-wordShare;
     gaps.forEach(e=>{e.style.marginRight=(wordShare/gaps.length).toFixed(2)+'px';});
-    if(rest>0.5&&fields.length){const add=rest/fields.length/2;fields.forEach(f=>{const cs=getComputedStyle(f);f.style.paddingLeft=(parseFloat(cs.paddingLeft)+add).toFixed(2)+'px';f.style.paddingRight=(parseFloat(cs.paddingRight)+add).toFixed(2)+'px';});}
+    if(rest>0.5&&fields.length){const add=rest/fields.length;fields.forEach(f=>{const cs=getComputedStyle(f);f.style.paddingRight=(parseFloat(cs.paddingRight)+add).toFixed(2)+'px';});}
   });
 }
 function render(){$('content').innerHTML=contentHTML(values());fitSchool();justifyBody();}
@@ -541,7 +548,7 @@ function downloadCSV(rows,name){saveBlob(new Blob(['\uFEFF'+rows.map(r=>r.map(cs
 /* ---------- ব্যাকআপ ---------- */
 function backupData(){
   const form={};IDS.forEach(i=>form[i]=$(i).value);
-  const o={app:'pratyayanpatra',version:1,savedAt:new Date().toISOString(),form,fillBottom:$('fillBottom').checked,list,imgs:{gov:imgs.gov===DEF_GOV?null:imgs.gov,wm:imgs.wm===DEF_WM?null:imgs.wm}};
+  const o={app:'pratyayanpatra',version:1,savedAt:new Date().toISOString(),form,fillBottom:$('fillBottom').checked,fillTop:$('fillTop').checked,list,imgs:{gov:imgs.gov===DEF_GOV?null:imgs.gov,wm:imgs.wm===DEF_WM?null:imgs.wm}};
   saveBlob(new Blob([JSON.stringify(o)],{type:'application/json'}),'pratyayanpatra-backup-'+today()+'.json');
   toast('✅ ব্যাকআপ ফাইল ডাউনলোড হয়েছে ('+bn(list.length)+' জন শিক্ষার্থী)',3500);
 }
@@ -551,7 +558,7 @@ function restoreData(text){
   const n=Array.isArray(o.list)?o.list.length:0;
   if(!confirm('বর্তমান সব তথ্য মুছে ব্যাকআপের তথ্য (শিক্ষার্থী '+bn(n)+' জন) বসানো হবে। চালিয়ে যাবেন?'))return;
   IDS.forEach(i=>{if(o.form[i]!==undefined)$(i).value=o.form[i];});
-  $('fillBottom').checked=!!o.fillBottom;
+  $('fillBottom').checked=!!o.fillBottom;$('fillTop').checked=!!o.fillTop;
   list=Array.isArray(o.list)?o.list:[];editIdx=-1;
   imgs={gov:(o.imgs&&o.imgs.gov)||DEF_GOV,wm:(o.imgs&&o.imgs.wm)||DEF_WM};
   renderDeco();render();save();saveList();renderList();updateAddBtn();
@@ -580,6 +587,7 @@ function init(){
   ['sEmis','sYear','stYear','stRoll','serial'].forEach(i=>bnInput($(i)));
   $('stLevel').addEventListener('change',()=>{const g=Object.keys(GRADE_LEVEL).find(k=>GRADE_LEVEL[k]===$('stLevel').value);if(g)$('stGrade').value=g;render();save();});
   $('fillBottom').addEventListener('change',()=>{render();save();});
+  $('fillTop').addEventListener('change',()=>{render();save();});
   $('fGov').addEventListener('change',e=>readImg(e.target.files[0],'gov'));
   $('fWm').addEventListener('change',e=>readImg(e.target.files[0],'wm'));
   $('rGov').addEventListener('click',()=>{imgs.gov=DEF_GOV;$('fGov').value='';renderDeco();render();save();});
